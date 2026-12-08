@@ -1,4 +1,4 @@
-mod ed25519 {
+pub mod ed25519 {
     use crate::global_error::GlobalResult;
     use ed25519_dalek::ed25519::SignatureBytes;
     use ed25519_dalek::{SecretKey, Signature, SigningKey, VerifyingKey};
@@ -15,7 +15,7 @@ mod ed25519 {
     }
 }
 
-mod x25519{
+pub mod x25519{
     use x25519_dalek::{EphemeralSecret, PublicKey};
 
     pub fn get_x25519_keys() -> (EphemeralSecret, PublicKey){
@@ -25,7 +25,7 @@ mod x25519{
     }
 }
 
-mod chacha_cipher{
+pub mod chacha_cipher{
     use std::collections::HashSet;
     use chacha20poly1305::{ChaCha20Poly1305, Key, KeyInit, Nonce};
     use chacha20poly1305::aead::Aead;
