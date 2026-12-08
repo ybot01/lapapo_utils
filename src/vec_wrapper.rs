@@ -57,7 +57,7 @@ impl VecWrapper{
     }
 
     pub fn read_vec(&mut self, bytes: usize) -> GlobalResult<Vec<u8>>{
-        Ok(self.read_bytes(bytes)?.into())
+        Ok(self.read_bytes(bytes)?.to_vec())
     }
 
     pub fn get_inner_vec(self) -> Vec<u8>{
