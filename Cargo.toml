@@ -1,0 +1,20 @@
+[package]
+name = "lapapo_utils"
+version = "0.1.0"
+edition = "2024"
+
+[profile.release]
+codegen-units = 1
+lto = "fat"
+panic = "abort"
+strip = "symbols"
+
+[dependencies]
+base64 = { version = "0.23.1" }
+sha3 = { version = "0.12.0" }
+serde = { version = "1.0.229" }
+rand = { version = "0.10.4", features = ["chacha"] }
+local-ip-address = { version = "0.6.15" }
+ed25519-dalek = { version = "3.0.0" }
+x25519-dalek = { version = "3.0.0", features = ["getrandom"] }
+chacha20poly1305 = { version = "0.11.0" }
