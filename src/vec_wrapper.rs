@@ -40,7 +40,9 @@ impl VecWrapper{
     impl_read_be! {
         read_u16: u16,
         read_u32: u32,
-        read_u64: u64
+        read_u64: u64,
+        read_u128: u128,
+        read_usize: usize
     }
 
     fn read_bytes(&mut self, bytes: usize) -> GlobalResult<&[u8]>{
