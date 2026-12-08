@@ -19,7 +19,7 @@ macro_rules! impl_read_be {
     ($($fn_name:ident : $ty:ty),* $(,)?) => {
         $(
             pub fn $fn_name(&mut self) -> GlobalResult<$ty> {
-                self.read_fixed_bytes().map(<$ty>::from_be_bytes)
+                self.read_bytes_fixed().map(<$ty>::from_be_bytes)
             }
         )*
     };
@@ -45,19 +45,27 @@ impl VecWrapper{
         read_usize: usize
     }
 
-    fn read_bytes(&mut self, bytes: usize) -> GlobalResult<&[u8]>{
-        let read_bytes = self.bytes.get(self.index..(self.index+bytes))
+    fn read_bytes(&mut self, length: usize) -> GlobalResult<&[u8]>{
+        let read_bytes = self.bytes.get(self.index..(self.index+length))
             .ok_or(GlobalError::Const("tried to read beyond end of vecwrapper"))?;
-        self.index += bytes;
+        self.index += length;
         Ok(read_bytes)
     }
 
-    pub fn read_fixed_bytes<const N: usize>(&mut self) -> GlobalResult<[u8;N]>{
+    pub fn read_vec(&mut self, length: usize) -> GlobalResult<Vec<u8>>{
+        Ok(self.read_bytes(length)?.to_vec())
+    }
+
+    pub fn read_bytes_fixed<const N: usize>(&mut self) -> GlobalResult<[u8;N]>{
         Ok(self.read_bytes(N)?.try_into()?)
     }
 
-    pub fn read_vec(&mut self, bytes: usize) -> GlobalResult<Vec<u8>>{
-        Ok(self.read_bytes(bytes)?.to_vec())
+    pub fn read_vecwrapper(&mut self, length: usize) -> GlobalResult<Self>{
+        Ok(Self::from(self.read_vec(length)?))
+    }
+
+    pub fn read_vecwrapper_fixed<const N: usize>(&mut self) -> GlobalResult<Self>{
+        self.read_vecwrapper(N)
     }
 
     pub fn get_inner_vec(self) -> Vec<u8>{
