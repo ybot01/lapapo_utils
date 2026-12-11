@@ -76,8 +76,8 @@ pub mod chacha_cipher{
         }
 
         pub fn decrypt(&self, to_decrypt: &[u8]) -> GlobalResult<Vec<u8>> {
-            let mut lock = self.0.lock().unwrap();
             let nonce_counter = <NonceBytes>::try_from(to_decrypt.get(0..12).ok_or(GlobalError::RETURNED_NONE)?)?;
+            let mut lock = self.0.lock().unwrap();
             if (lock.nonce_counter < Self::MIDPOINT) == (nonce_counter < Self::MIDPOINT) { return Err(GlobalError::Const("invalid nonce")) }
             if lock.other_used_nonces.contains(&nonce_counter) {return Err(GlobalError::Const("reused nonce"))}
             let result = lock.cipher.decrypt(
