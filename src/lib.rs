@@ -1,3 +1,5 @@
+use std::collections::VecDeque;
+use std::sync::Mutex;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use sha3::{Digest, Sha3_256};
 
@@ -25,6 +27,22 @@ pub fn concat_slices(arrays: &[&[u8]]) -> Vec<u8>{
     let mut to_return = Vec::new();
     arrays.iter().for_each(|x| to_return.extend_from_slice(x));
     to_return
+}
+
+pub struct ConcurrentQueue<T>(Mutex<VecDeque<T>>);
+
+impl<T> ConcurrentQueue<T> {
+    pub const fn new() -> Self {
+        Self(Mutex::new(VecDeque::new()))
+    }
+
+    pub fn push_back(&self, item: T){
+        self.0.lock().unwrap().push_back(item);
+    }
+
+    pub fn pop_front(&self) -> Option<T> {
+        self.0.lock().unwrap().pop_front()
+    }
 }
 
 
