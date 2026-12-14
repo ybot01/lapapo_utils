@@ -1,5 +1,5 @@
 use std::collections::VecDeque;
-use std::sync::Mutex;
+use std::sync::{Mutex, MutexGuard};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use sha3::{Digest, Sha3_256};
 
@@ -36,20 +36,24 @@ impl<T> ConcurrentQueue<T> {
         Self(Mutex::new(VecDeque::new()))
     }
 
+    fn inner(&self) -> MutexGuard<'_, VecDeque<T>> {
+        self.0.lock().unwrap()
+    }
+
     pub fn push_back(&self, item: T){
-        self.0.lock().unwrap().push_back(item);
+        self.inner().push_back(item);
     }
 
     pub fn pop_front(&self) -> Option<T> {
-        self.0.lock().unwrap().pop_front()
+        self.inner().pop_front()
     }
 
     pub fn len(&self) -> usize {
-        self.0.lock().unwrap().len()
+        self.inner().len()
     }
 
     pub fn clear(&self){
-        self.0.lock().unwrap().clear();
+        self.inner().clear();
     }
 }
 
