@@ -43,6 +43,14 @@ impl<T> ConcurrentQueue<T> {
     pub fn pop_front(&self) -> Option<T> {
         self.0.lock().unwrap().pop_front()
     }
+
+    pub fn len(&self) -> usize {
+        self.0.lock().unwrap().len()
+    }
+
+    pub fn clear(&self){
+        self.0.lock().unwrap().clear();
+    }
 }
 
 
