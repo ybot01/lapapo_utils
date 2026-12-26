@@ -57,4 +57,18 @@ impl<T> ConcurrentQueue<T> {
     }
 }
 
+pub fn print_info(message: &str) {
+    println!(" | INFO | {}", message);
+}
 
+pub fn print_warn(message: &str) {
+    eprintln!(" | WARN | {}", message);
+}
+
+pub fn print_error(message: &str) {
+    eprintln!(" | ERROR | {}", message);
+}
+
+pub fn print_critical_error(message: &str) {
+    eprintln!(" | CRITICAL ERROR | {}", message);
+}
