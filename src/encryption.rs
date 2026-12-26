@@ -27,7 +27,7 @@ pub mod x25519{
 
 pub mod chacha_cipher{
     use std::collections::HashSet;
-    use std::sync::Mutex;
+    use std::sync::{Mutex, MutexGuard};
     use chacha20poly1305::{ChaCha20Poly1305, Key, KeyInit, Nonce};
     use chacha20poly1305::aead::Aead;
     use crate::global_error::{GlobalError, GlobalResult};
@@ -67,8 +67,12 @@ pub mod chacha_cipher{
             }))
         }
 
+        fn get_inner(&self) -> MutexGuard<'_, ChaChaCipherInner>{
+            self.0.lock().unwrap()
+        }
+
         pub fn encrypt(&self, to_encrypt: &[u8]) -> GlobalResult<Vec<u8>> {
-            let mut lock = self.0.lock().unwrap();
+            let mut lock = self.get_inner();
             let nonce = lock.get_nonce();
             let mut final_vec = nonce.to_vec();
             final_vec.extend_from_slice(&lock.cipher.encrypt(&nonce, to_encrypt)?);
@@ -77,7 +81,7 @@ pub mod chacha_cipher{
 
         pub fn decrypt(&self, to_decrypt: &[u8]) -> GlobalResult<Vec<u8>> {
             let nonce_counter = <NonceBytes>::try_from(to_decrypt.get(0..12).ok_or(GlobalError::RETURNED_NONE)?)?;
-            let mut lock = self.0.lock().unwrap();
+            let mut lock = self.get_inner();
             if (lock.nonce_counter < Self::MIDPOINT) == (nonce_counter < Self::MIDPOINT) { return Err(GlobalError::Const("invalid nonce")) }
             if lock.other_used_nonces.contains(&nonce_counter) {return Err(GlobalError::Const("reused nonce"))}
             let result = lock.cipher.decrypt(
